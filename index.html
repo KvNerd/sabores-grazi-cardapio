@@ -55,6 +55,11 @@
       <label>Lugar da Cidade de Deus<input id="place" placeholder="Ex.: Praça da Bíblia"></label>
       <label>Ponto de referência<input id="reference" placeholder="Ex.: próximo ao mercado"></label>
     </div>
+    <fieldset><legend>Forma de pagamento</legend>
+        <label class="choice"><input type="radio" name="payment" value="Pix" checked> Pix</label>
+        <label class="choice"><input type="radio" name="payment" value="Dinheiro"> Dinheiro</label>
+      </fieldset>
+    <label id="changeField" style="display:none">Troco para quanto?<input id="change" inputmode="decimal" placeholder="Ex.: 50 (deixe vazio se não precisar)"></label>
     <label>Observações<textarea id="notes" rows="3" placeholder="Ex.: sem cebola, molho separado…"></textarea></label>
     <div class="totals">
       <span>Subtotal <strong id="subtotal">R$ 0,00</strong></span>

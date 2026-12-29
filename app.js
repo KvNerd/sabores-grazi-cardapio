@@ -67,6 +67,7 @@ function updateTotals(){
   document.querySelector('#addressFields').style.display = deliveryType() === 'Entrega' ? '' : 'none';
 }
 document.querySelectorAll('input[name=delivery]').forEach(input=>input.addEventListener('change',updateTotals));
+document.querySelectorAll('input[name=payment]').forEach(input=>input.addEventListener('change',()=>{document.querySelector('#changeField').style.display=document.querySelector('input[name=payment]:checked').value==='Dinheiro'?'':'none';}));
 
 document.querySelector('#send').onclick = () => {
   const error = document.querySelector('#error');
@@ -76,6 +77,8 @@ document.querySelector('#send').onclick = () => {
   const place = document.querySelector('#place').value.trim();
   const reference = document.querySelector('#reference').value.trim();
   const notes = document.querySelector('#notes').value.trim();
+  const payment = document.querySelector('input[name=payment]:checked').value;
+  const change = document.querySelector('#change').value.trim();
   const items = selected();
   if(!items.length) return error.textContent = 'Escolha pelo menos um prato.';
   if(!name) return error.textContent = 'Digite seu nome.';
@@ -94,6 +97,7 @@ document.querySelector('#send').onclick = () => {
     `Taxa: ${money(t.fee)}`,
     `Total: ${money(t.total)}`, '',
     type === 'Entrega' ? `Entrega: ${address}\nLugar: ${place}${reference ? `\nPonto de referência: ${reference}` : ''}` : 'Retirada no local',
+    `Pagamento: ${payment}${payment==='Dinheiro' ? (change ? ` (troco para R$ ${change})` : ' (sem troco)') : ''}`,
     ...(notes ? ['', `Observações: ${notes}`] : [])
   ];
   window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
