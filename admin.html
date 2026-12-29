@@ -80,8 +80,7 @@ $('#readPhoto').onclick=async()=>{
 $('#publish').onclick=async()=>{
  try{
   menu.dishes=menu.dishes.filter(d=>d.name.trim()&&Number(d.price)>0);
-  menu.sides=$('#sides').value.split('
-').map(s=>s.trim()).filter(Boolean);
+  menu.sides=$('#sides').value.split('\n').map(s=>s.trim()).filter(Boolean);
   menu.updatedAt=new Date().toISOString().slice(0,10);
   if(!menu.dishes.length)throw new Error('sem pratos');
   const text=JSON.stringify(menu,null,2);
