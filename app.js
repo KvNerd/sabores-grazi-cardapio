@@ -43,7 +43,7 @@ function render(){
 
 function extraSides(item){return Math.max(0,item.sides.size-1);}
 function itemTotal(item){return (item.dish.price + extraSides(item)*6)*item.qty;}
-function sidesText(item){const extras=extraSides(item);return `Farofa inclusa${item.sides.size?` + ${[...item.sides].join(', ')}`:''}${extras?` (${extras} extra${extras>1?'s':''}: ${money(extras*6*item.qty)})`:''}`;}
+function sidesText(item){const extras=extraSides(item);return `${item.sides.size?[...item.sides].join(', '):'Sem acompanhamento'}${extras?` (${extras} extra${extras>1?'s':''}: ${money(extras*6*item.qty)})`:''}`;}
 function selected(){
   return menu.dishes.map((dish,index)=>({dish,...state.get(index)})).filter(item=>item.qty>0);
 }
