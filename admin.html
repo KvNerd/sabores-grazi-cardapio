@@ -16,7 +16,7 @@
 <section id="login" class="panel">
 <h3>Entrar</h3>
 <label>Usuário<input id="user" autocomplete="username" autocomplete="username" placeholder="Digite seu usuário"></label>
-<label>Senha<input id="password" type="password" autocomplete="current-password" placeholder="Digite sua senha"></label>
+<label>Senha<input id="password" type="password" autocomplete="current-password" placeholder="Digite sua senha"></label><button type="button" class="add" id="showPass">Mostrar senha</button>
 <label class="choice"><input id="remember" type="checkbox"> Lembrar neste telefone</label>
 <button class="secondary" id="enter">Entrar no painel</button>
 <p class="small">Entre com o usuário e a senha da loja.</p>
@@ -53,9 +53,10 @@ function render(){
  });
  $('#sides').value=(menu.sides||[]).join('\n');
 }
+$('#showPass').onclick=()=>{const f=$('#password');f.type=f.type==='password'?'text':'password';$('#showPass').textContent=f.type==='password'?'Mostrar senha':'Ocultar senha';};
 $('#enter').onclick=async()=>{
  try{
-  const user=$('#user').value.trim(); const pass=$('#password').value;
+  const user=$('#user').value.trim().toLowerCase(); const pass=$('#password').value.trim();
   const hash=await sha256('sabores-da-grazi-admin-v1:'+user+':'+pass);
   if(user!=='isabelle123'||hash!=='e9680e2cc5d7a334a6e14e8dc7466ac65b6f3088eb9baab065e2b4ce13859365') throw new Error('login');
   menu=await (await fetch('menu.json',{cache:'no-store'})).json();
