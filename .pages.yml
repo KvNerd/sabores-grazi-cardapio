@@ -1,0 +1,29 @@
+content:
+  - name: cardapio
+    label: Cardápio do dia
+    type: file
+    path: menu.json
+    fields:
+      - name: dishes
+        label: Pratos
+        type: object
+        list: true
+        fields:
+          - name: name
+            label: Prato
+            type: string
+            required: true
+          - name: price
+            label: Preço
+            type: number
+            required: true
+          - name: description
+            label: Descrição
+            type: string
+      - name: sides
+        label: Acompanhamentos
+        type: string
+        list: true
+      - name: updatedAt
+        label: Atualizado em
+        type: string
