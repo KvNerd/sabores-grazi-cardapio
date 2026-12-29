@@ -15,11 +15,11 @@
 
 <section id="login" class="panel">
 <h3>Entrar</h3>
-<label>Usuário do GitHub<input id="user" autocomplete="username" value="KvNerd"></label>
-<label>Senha de acesso do GitHub (token)<input id="token" type="password" autocomplete="current-password" placeholder="Cole seu token do GitHub"></label>
+<label>Usuário do GitHub<input id="user" autocomplete="username" autocomplete="username" placeholder="Digite seu usuário"></label>
+<label>Senha<input id="password" type="password" autocomplete="current-password" placeholder="Digite sua senha"></label>
 <label class="choice"><input id="remember" type="checkbox"> Lembrar neste telefone</label>
 <button class="secondary" id="enter">Entrar no painel</button>
-<p class="small">O GitHub não aceita a senha normal da conta aqui. Crie uma <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">senha de acesso (token)</a> só para o repositório <strong>sabores-grazi-cardapio</strong>, com permissão <strong>Contents: Read and write</strong>. Ela fica só no seu aparelho.</p>
+<p class="small">Entre com o usuário e a senha da loja.</p>
 <p id="loginStatus" class="status"></p>
 </section>
 
@@ -31,7 +31,7 @@
 <h3>Pratos e preços</h3><div id="dishes"></div>
 <button class="add" id="addDish">+ Adicionar prato</button>
 <label>Acompanhamentos (um por linha)<textarea id="sides" rows="6"></textarea></label>
-<button class="publish" id="publish">Publicar cardápio</button>
+<button class="publish" id="publish">Publicar no GitHub</button>
 <p id="publishStatus" class="status"></p>
 <p><a href="./">← Voltar ao cardápio dos clientes</a></p>
 </section>
@@ -40,10 +40,8 @@
 <script>
 const repo='sabores-grazi-cardapio'; let menu={dishes:[],sides:[]};
 const $=s=>document.querySelector(s);
-if(localStorage.graziUser) $('#user').value=localStorage.graziUser;
-if(localStorage.graziToken){$('#token').value=localStorage.graziToken;$('#remember').checked=true;}
-function headers(){return {Authorization:'Bearer '+$('#token').value.trim(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}}
-async function api(path,opt={}){const r=await fetch('https://api.github.com'+path,{...opt,headers:{...headers(),...(opt.headers||{})}}); if(!r.ok) throw new Error((await r.text()).slice(0,220)); return r.json();}
+if(localStorage.graziUser){$('#user').value=localStorage.graziUser;$('#remember').checked=true;}
+async function sha256(text){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
 function render(){
  const root=$('#dishes');root.innerHTML='';
  menu.dishes.forEach((d,i)=>{
@@ -57,15 +55,13 @@ function render(){
 }
 $('#enter').onclick=async()=>{
  try{
-  $('#loginStatus').textContent='Entrando…';
-  const user=$('#user').value.trim();
-  await api('/user');
-  const file=await api(`/repos/${user}/${repo}/contents/menu.json`);
-  menu=JSON.parse(decodeURIComponent(escape(atob(file.content.replace(/\n/g,'')))));
-  if($('#remember').checked){localStorage.graziUser=user;localStorage.graziToken=$('#token').value.trim();}
-  else{localStorage.removeItem('graziToken');}
+  const user=$('#user').value.trim(); const pass=$('#password').value;
+  const hash=await sha256('sabores-da-grazi-admin-v1:'+user+':'+pass);
+  if(user!=='isabelle123'||hash!=='e9680e2cc5d7a334a6e14e8dc7466ac65b6f3088eb9baab065e2b4ce13859365') throw new Error('login');
+  menu=await (await fetch('menu.json',{cache:'no-store'})).json();
+  if($('#remember').checked) localStorage.graziUser=user; else localStorage.removeItem('graziUser');
   render();$('#login').classList.add('hidden');$('#editor').classList.remove('hidden');window.scrollTo(0,0);
- }catch(e){$('#loginStatus').textContent='Não consegui entrar. Confira o usuário e a senha de acesso (token) com permissão Contents: Read and write.';}
+ }catch(e){$('#loginStatus').textContent='Usuário ou senha incorretos.';}
 };
 $('#addDish').onclick=()=>{menu.dishes.push({name:'',price:0});render();};
 $('#readPhoto').onclick=async()=>{
@@ -82,16 +78,15 @@ $('#readPhoto').onclick=async()=>{
 $('#publish').onclick=async()=>{
  try{
   menu.dishes=menu.dishes.filter(d=>d.name.trim()&&Number(d.price)>0);
-  menu.sides=$('#sides').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  menu.sides=$('#sides').value.split('
+').map(s=>s.trim()).filter(Boolean);
   menu.updatedAt=new Date().toISOString().slice(0,10);
   if(!menu.dishes.length)throw new Error('sem pratos');
-  $('#publishStatus').textContent='Publicando…';
-  const user=$('#user').value.trim();
-  const file=await api(`/repos/${user}/${repo}/contents/menu.json`);
-  const content=btoa(unescape(encodeURIComponent(JSON.stringify(menu,null,2))));
-  await api(`/repos/${user}/${repo}/contents/menu.json`,{method:'PUT',body:JSON.stringify({message:'Atualiza cardápio pelo painel da loja',content,sha:file.sha,branch:'main'})});
-  $('#publishStatus').textContent='Cardápio publicado! Em alguns minutos os clientes já veem a nova versão.';
- }catch(e){$('#publishStatus').textContent='Não consegui publicar. Confira os pratos e a permissão da senha de acesso.';}
+  const text=JSON.stringify(menu,null,2);
+  await navigator.clipboard.writeText(text);
+  $('#publishStatus').textContent='Cardápio copiado. Abrindo o GitHub: apague o conteúdo antigo, cole o novo e toque em Commit changes.';
+  window.open('https://github.com/KvNerd/sabores-grazi-cardapio/edit/main/menu.json','_blank');
+ }catch(e){$('#publishStatus').textContent='Não consegui preparar a publicação. Confira os pratos.';}
 };
 </script>
 </body></html>
