@@ -20,20 +20,20 @@ function render(){
     const icons=['🥩','🍖','🥩','🍗','🍛','🍗','🍗','🍗'];
     card.innerHTML = `<div class="dish-icon">${icons[index]||'🍽️'}</div><h3></h3>${dish.description ? '<p class="desc"></p>' : ''}<span class="price">${money(dish.price)}</span>
       <div class="qty"><button aria-label="Diminuir">−</button><strong>${item.qty}</strong><button aria-label="Aumentar">+</button></div>
-      <div class="sides"><p>Acompanhamentos</p></div>`;
+      <div class="sides"><p>Farofa inclusa no prato</p><p>Escolha 1 acompanhamento incluso. Extras: R$ 6,00 cada.</p></div>`;
     card.querySelector('h3').textContent = dish.name;
     if(dish.description) card.querySelector('.desc').textContent = dish.description;
     const [minus, plus] = card.querySelectorAll('.qty button');
     minus.onclick = () => { item.qty = Math.max(0, item.qty - 1); render(); };
     plus.onclick = () => { item.qty += 1; render(); };
     const sides = card.querySelector('.sides');
-    menu.sides.forEach(side => {
+    menu.sides.filter(side=>side.toLowerCase()!=='farofa').forEach(side => {
       const label = document.createElement('label');
       label.className = 'side';
       const input = document.createElement('input');
       input.type = 'checkbox'; input.checked = item.sides.has(side);
-      input.onchange = () => input.checked ? item.sides.add(side) : item.sides.delete(side);
-      label.append(input, document.createTextNode(side));
+      input.onchange = () => { input.checked ? item.sides.add(side) : item.sides.delete(side); updateTotals(); };
+      label.append(input, document.createTextNode(side)); const tag=document.createElement('small'); tag.textContent=item.sides.size>1&&[...item.sides].indexOf(side)>0?' + R$ 6,00':' incluso'; label.append(tag);
       sides.append(label);
     });
     root.append(card);
@@ -41,12 +41,15 @@ function render(){
   updateTotals();
 }
 
+function extraSides(item){return Math.max(0,item.sides.size-1);}
+function itemTotal(item){return (item.dish.price + extraSides(item)*6)*item.qty;}
+function sidesText(item){const extras=extraSides(item);return `Farofa inclusa${item.sides.size?` + ${[...item.sides].join(', ')}`:''}${extras?` (${extras} extra${extras>1?'s':''}: ${money(extras*6*item.qty)})`:''}`;}
 function selected(){
   return menu.dishes.map((dish,index)=>({dish,...state.get(index)})).filter(item=>item.qty>0);
 }
 function deliveryType(){ return document.querySelector('input[name=delivery]:checked').value; }
 function totals(){
-  const subtotal = selected().reduce((sum,item)=>sum + item.dish.price * item.qty, 0);
+  const subtotal = selected().reduce((sum,item)=>sum + itemTotal(item), 0);
   const fee = deliveryType() === 'Entrega' ? 5 : 0;
   return {subtotal, fee, total:subtotal + fee};
 }
@@ -57,7 +60,7 @@ function updateTotals(){
   document.querySelector('#total').textContent = money(t.total);
   const items = selected();
   document.querySelector('#summary').textContent = items.length
-    ? items.map(item=>`${item.qty}x ${item.dish.name} — ${money(item.dish.price*item.qty)}${item.sides.size ? `\nAcompanhamentos: ${[...item.sides].join(', ')}` : ''}`).join('\n')
+    ? items.map(item=>`${item.qty}x ${item.dish.name} — ${money(itemTotal(item))}\nAcompanhamentos: ${sidesText(item)}`).join('\n')
     : 'Nenhum prato selecionado.';
   document.querySelector('#cartCount').textContent = `${items.reduce((s,i)=>s+i.qty,0)} ${items.reduce((s,i)=>s+i.qty,0)===1?'item':'itens'}`;
   document.querySelector('#cartTotal').textContent = money(t.subtotal);
@@ -83,8 +86,8 @@ document.querySelector('#send').onclick = () => {
     'Olá, Sabores Grazi! Quero fazer um pedido:', '',
     `Nome: ${name}`, '',
     ...items.flatMap(item=>[
-      `${item.qty}x ${item.dish.name} — ${money(item.dish.price*item.qty)}`,
-      ...(item.sides.size ? [`Acompanhamentos: ${[...item.sides].join(', ')}`] : [])
+      `${item.qty}x ${item.dish.name} — ${money(itemTotal(item))}`,
+      `Acompanhamentos: ${sidesText(item)}`
     ]), '',
     `Subtotal: ${money(t.subtotal)}`,
     `Taxa: ${money(t.fee)}`,
