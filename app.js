@@ -17,7 +17,8 @@ function render(){
     state.set(index, item);
     const card = document.createElement('article');
     card.className = 'card' + (item.qty ? ' selected' : '');
-    card.innerHTML = `<h3></h3>${dish.description ? '<p class="desc"></p>' : ''}<span class="price">${money(dish.price)}</span>
+    const icons=['🥩','🍖','🥩','🍗','🍛','🍗','🍗','🍗'];
+    card.innerHTML = `<div class="dish-icon">${icons[index]||'🍽️'}</div><h3></h3>${dish.description ? '<p class="desc"></p>' : ''}<span class="price">${money(dish.price)}</span>
       <div class="qty"><button aria-label="Diminuir">−</button><strong>${item.qty}</strong><button aria-label="Aumentar">+</button></div>
       <div class="sides"><p>Acompanhamentos</p></div>`;
     card.querySelector('h3').textContent = dish.name;
@@ -58,6 +59,8 @@ function updateTotals(){
   document.querySelector('#summary').textContent = items.length
     ? items.map(item=>`${item.qty}x ${item.dish.name} — ${money(item.dish.price*item.qty)}${item.sides.size ? `\nAcompanhamentos: ${[...item.sides].join(', ')}` : ''}`).join('\n')
     : 'Nenhum prato selecionado.';
+  document.querySelector('#cartCount').textContent = `${items.reduce((s,i)=>s+i.qty,0)} ${items.reduce((s,i)=>s+i.qty,0)===1?'item':'itens'}`;
+  document.querySelector('#cartTotal').textContent = money(t.subtotal);
   document.querySelector('#addressFields').style.display = deliveryType() === 'Entrega' ? '' : 'none';
 }
 document.querySelectorAll('input[name=delivery]').forEach(input=>input.addEventListener('change',updateTotals));
