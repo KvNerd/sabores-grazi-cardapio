@@ -1,11 +1,11 @@
 {
   "dishes": [
     {
-      "name": "Panqueca",
+      "name": "Panqueca de carne",
       "price": 35
     },
     {
-      "name": "Bife de contrafilé à milanesa",
+      "name": "Baiao com parmegiana",
       "price": 32
     },
     {
@@ -34,7 +34,7 @@
     }
   ],
   "sides": [
-    "Farofa",
+    "Batata Soute",
     "Purê de batata",
     "Macarronese",
     "Salada verde"
