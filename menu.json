@@ -1,15 +1,15 @@
 {
   "dishes": [
     {
-      "name": "Panqueca de carne",
+      "name": "Bife de contrafilé à parmegiana",
       "price": 35
     },
     {
-      "name": "Baiao com parmegiana",
+      "name": "Bife de contrafilé à milanesa",
       "price": 32
     },
     {
-      "name": "Frango ensopado",
+      "name": "Bife de contrafilé",
       "price": 30
     },
     {
@@ -34,9 +34,8 @@
     }
   ],
   "sides": [
-    "Batata Soute",
-    "Purê de batata",
     "Macarronese",
+    "Purê de batata",
     "Salada verde"
   ],
   "updatedAt": "2026-12-29"
