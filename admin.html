@@ -5,33 +5,33 @@
 <meta name="theme-color" content="#760d13"><title>Painel da Loja — Sabores da Grazi</title>
 <link rel="stylesheet" href="styles.css?v=20261229-2">
 <style>
-.admin{max-width:860px;margin:auto;padding:24px 14px 50px}.panel{background:#fff;border:1px solid #f0d7ae;border-radius:26px;padding:22px;box-shadow:var(--shadow);margin:18px 0}.row{display:grid;grid-template-columns:1fr 120px 44px;gap:10px;align-items:end}.row label{margin:8px 0}.remove{height:48px;border:0;border-radius:12px;background:#ffe1e1;color:var(--deep);font-size:1.2rem;font-weight:900}.add,.publish,.secondary{border:0;border-radius:14px;padding:14px 18px;font-weight:900;cursor:pointer}.add{background:#ffe9bd;color:var(--brown)}.publish{width:100%;background:linear-gradient(135deg,#17a856,#128c4a);color:#fff;font-size:1.05rem}.secondary{background:var(--deep);color:#fff}.status{font-weight:900;color:var(--brown);white-space:pre-line}.small{color:var(--muted);font-weight:700;line-height:1.5}.hidden{display:none}textarea{width:100%}@media(max-width:620px){.row{grid-template-columns:1fr 92px 42px}.panel{padding:17px}}
+.admin{max-width:920px;margin:auto;padding:24px 14px 50px}.panel{background:#fff;border:1px solid #f0d7ae;border-radius:26px;padding:22px;box-shadow:var(--shadow);margin:18px 0}.row{display:grid;grid-template-columns:1fr 120px 44px;gap:10px;align-items:end}.row label{margin:8px 0}.remove{height:48px;border:0;border-radius:12px;background:#ffe1e1;color:var(--deep);font-size:1.2rem;font-weight:900}.add,.publish,.secondary{border:0;border-radius:14px;padding:14px 18px;font-weight:900;cursor:pointer}.add{background:#ffe9bd;color:var(--brown)}.publish{width:100%;background:linear-gradient(135deg,#17a856,#128c4a);color:#fff;font-size:1.05rem}.secondary{background:var(--deep);color:#fff}.status{font-weight:900;color:var(--brown);white-space:pre-line}.small{color:var(--muted);font-weight:700;line-height:1.5}.hidden{display:none}textarea{width:100%}@media(max-width:620px){.row{grid-template-columns:1fr 92px 42px}.panel{padding:17px}}
 </style>
 </head>
 <body>
-<main class="admin">
+<main class="admin"><div class="panel" style="background:linear-gradient(135deg,#760d13,#b51f24);color:white;text-align:center"><h2 style="color:white">Sabores da Grazi</h2><p style="font-weight:800;color:#ffe9bd">Painel da loja • atualize o cardápio pelo telefone</p></div>
 <p class="eyebrow dark">Sabores da Grazi</p><h2>Painel da loja</h2>
 <p class="small">Atualize o cardápio pelo telefone. Ao publicar, o site dos clientes passa a mostrar a nova versão.</p>
 
 <section id="login" class="panel">
-<h3>Entrar</h3>
+<h3>Entrar no painel</h3>
 <label>Usuário<input id="user" autocomplete="username" autocomplete="username" placeholder="Digite seu usuário"></label>
 <label>Senha<input id="password" type="password" autocomplete="current-password" placeholder="Digite sua senha"></label><button type="button" class="add" id="showPass">Mostrar senha</button>
-<label class="choice"><input id="remember" type="checkbox"> Lembrar neste telefone</label>
+<label class="choice"><input id="remember" type="checkbox"> Lembrar meu usuário neste aparelho</label>
 <button class="secondary" id="enter">Entrar no painel</button>
 <p class="small">Entre com o usuário e a senha da loja.</p>
 <p id="loginStatus" class="status"></p>
 </section>
 
 <section id="editor" class="panel hidden">
-<h3>Foto do cardápio</h3>
+<h3>1. Foto do cardápio</h3>
 <label>Enviar ou tirar foto<input id="photo" type="file" accept="image/*" capture="environment"></label>
 <button class="add" id="readPhoto">Ler foto e preencher</button>
 <p id="ocrStatus" class="status"></p>
-<h3>Pratos e preços</h3><div id="dishes"></div>
+<h3>2. Confira pratos e preços</h3><div id="dishes"></div>
 <button class="add" id="addDish">+ Adicionar prato</button>
-<label>Acompanhamentos (um por linha)<textarea id="sides" rows="6"></textarea></label>
-<button class="publish" id="publish">Publicar no GitHub</button>
+<label>3. Acompanhamentos (um por linha; farofa já é inclusa)<textarea id="sides" rows="6"></textarea></label>
+<button class="publish" id="publish">4. Publicar cardápio</button>
 <p id="publishStatus" class="status"></p>
 <p><a href="./">← Voltar ao cardápio dos clientes</a></p>
 </section>

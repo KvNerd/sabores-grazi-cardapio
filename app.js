@@ -32,7 +32,7 @@ function render(){
       label.className = 'side';
       const input = document.createElement('input');
       input.type = 'checkbox'; input.checked = item.sides.has(side);
-      input.onchange = () => { input.checked ? item.sides.add(side) : item.sides.delete(side); updateTotals(); };
+      input.onchange = () => { input.checked ? item.sides.add(side) : item.sides.delete(side); render(); };
       label.append(input, document.createTextNode(side)); const tag=document.createElement('small'); tag.textContent=item.sides.size>1&&[...item.sides].indexOf(side)>0?' + R$ 6,00':' incluso'; label.append(tag);
       sides.append(label);
     });
