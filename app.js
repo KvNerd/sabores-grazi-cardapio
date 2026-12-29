@@ -60,7 +60,7 @@ function updateTotals(){
   document.querySelector('#total').textContent = money(t.total);
   const items = selected();
   document.querySelector('#summary').textContent = items.length
-    ? items.map(item=>`${item.qty}x ${item.dish.name} — ${money(itemTotal(item))}\nAcompanhamentos: ${sidesText(item)}`).join('\n')
+    ? items.map(item=>`${item.qty}x ${item.dish.name} — ${money(item.dish.price*item.qty)}\nAcompanhamentos: ${sidesText(item)}`).join('\n')
     : 'Nenhum prato selecionado.';
   document.querySelector('#cartCount').textContent = `${items.reduce((s,i)=>s+i.qty,0)} ${items.reduce((s,i)=>s+i.qty,0)===1?'item':'itens'}`;
   document.querySelector('#cartTotal').textContent = money(t.subtotal);
@@ -86,10 +86,11 @@ document.querySelector('#send').onclick = () => {
     'Olá, Sabores Grazi! Quero fazer um pedido:', '',
     `Nome: ${name}`, '',
     ...items.flatMap(item=>[
-      `${item.qty}x ${item.dish.name} — ${money(itemTotal(item))}`,
+      `${item.qty}x ${item.dish.name} — ${money(item.dish.price*item.qty)}`,
       `Acompanhamentos: ${sidesText(item)}`
     ]), '',
-    `Subtotal: ${money(t.subtotal)}`,
+    `Subtotal dos pratos: ${money(items.reduce((sum,item)=>sum+item.dish.price*item.qty,0))}`,
+    `Acompanhamentos extras: ${money(items.reduce((sum,item)=>sum+extraSides(item)*6*item.qty,0))}`,
     `Taxa: ${money(t.fee)}`,
     `Total: ${money(t.total)}`, '',
     type === 'Entrega' ? `Entrega: ${address}\nLugar: ${place}${reference ? `\nPonto de referência: ${reference}` : ''}` : 'Retirada no local',
