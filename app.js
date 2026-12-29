@@ -86,24 +86,24 @@ document.querySelector('#send').onclick = () => {
   error.textContent = '';
   const t = totals();
   const lines = [
-    '🍽️ *NOVO PEDIDO — Sabores da Grazi*',
+    '*NOVO PEDIDO — Sabores da Grazi*',
     '━━━━━━━━━━━━━━━',
-    `👤 *Nome:* ${name}`, '',
-    '🛎️ *Pedido:*',
+    `*Nome:* ${name}`, '',
+    '*Pedido:*',
     ...items.flatMap(item=>[
       `• ${item.qty}x ${item.dish.name} — ${money(item.dish.price*item.qty)}`,
       `   Acompanhamentos: ${sidesText(item)}`
     ]), '',
-    '💰 *Valores:*',
+    '*Valores:*',
     `Subtotal dos pratos: ${money(items.reduce((sum,item)=>sum+item.dish.price*item.qty,0))}`,
     `Acompanhamentos extras: ${money(items.reduce((sum,item)=>sum+extraSides(item)*6*item.qty,0))}`,
     `Taxa de entrega: ${money(t.fee)}`,
     `*Total: ${money(t.total)}*`, '',
-    type === 'Entrega' ? `🛵 *Entrega:* ${address}\n📍 *Lugar:* ${place}${reference ? `\n🔎 *Ponto de referência:* ${reference}` : ''}` : '🏪 *Retirada no local*',
-    `💳 *Pagamento:* ${payment}${payment==='Dinheiro' ? (change ? ` (troco para R$ ${change})` : ' (sem troco)') : ''}`,
-    ...(notes ? ['', `📝 *Observações:* ${notes}`] : []),
+    type === 'Entrega' ? `*Entrega:* ${address}\n*Lugar:* ${place}${reference ? `\n*Ponto de referência:* ${reference}` : ''}` : '*Retirada no local*',
+    `*Pagamento:* ${payment}${payment==='Dinheiro' ? (change ? ` (troco para R$ ${change})` : ' (sem troco)') : ''}`,
+    ...(notes ? ['', `*Observações:* ${notes}`] : []),
     '━━━━━━━━━━━━━━━',
-    'Obrigado! ❤️'
+    'Obrigado!'
   ];
   window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(lines.join('\n'))}`, '_blank');
 };
