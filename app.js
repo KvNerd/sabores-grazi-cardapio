@@ -63,7 +63,7 @@ function updateTotals(){
     ? items.map(item=>`${item.qty}x ${item.dish.name} — ${money(item.dish.price*item.qty)}\nAcompanhamentos: ${sidesText(item)}`).join('\n')
     : 'Nenhum prato selecionado.';
   document.querySelector('#cartCount').textContent = `${items.reduce((s,i)=>s+i.qty,0)} ${items.reduce((s,i)=>s+i.qty,0)===1?'item':'itens'}`;
-  document.querySelector('#cartTotal').textContent = money(t.subtotal);
+  document.querySelector('#cartTotal').textContent = money(t.total);
   document.querySelector('#addressFields').style.display = deliveryType() === 'Entrega' ? '' : 'none';
 }
 document.querySelectorAll('input[name=delivery]').forEach(input=>input.addEventListener('change',updateTotals));
