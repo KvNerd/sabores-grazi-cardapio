@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#760d13"><title>Painel da Loja — Sabores da Grazi</title>
+<link rel="stylesheet" href="styles.css">
+<style>
+.admin{max-width:860px;margin:auto;padding:24px 14px 50px}.panel{background:#fff;border:1px solid #f0d7ae;border-radius:26px;padding:22px;box-shadow:var(--shadow);margin:18px 0}.row{display:grid;grid-template-columns:1fr 120px 44px;gap:10px;align-items:end}.row label{margin:8px 0}.remove{height:48px;border:0;border-radius:12px;background:#ffe1e1;color:var(--deep);font-size:1.2rem;font-weight:900}.add,.publish,.secondary{border:0;border-radius:14px;padding:14px 18px;font-weight:900;cursor:pointer}.add{background:#ffe9bd;color:var(--brown)}.publish{width:100%;background:linear-gradient(135deg,#17a856,#128c4a);color:#fff;font-size:1.05rem}.secondary{background:var(--deep);color:#fff}.status{font-weight:900;color:var(--brown);white-space:pre-line}.small{color:var(--muted);font-weight:700;line-height:1.5}.hidden{display:none}textarea{width:100%}@media(max-width:620px){.row{grid-template-columns:1fr 92px 42px}.panel{padding:17px}}
+</style>
+</head>
+<body>
+<main class="admin">
+<p class="eyebrow dark">Sabores da Grazi</p><h2>Painel da loja</h2>
+<p class="small">Atualize o cardápio pelo telefone. Ao publicar, o site dos clientes passa a mostrar a nova versão.</p>
+
+<section id="login" class="panel">
+<h3>Entrar</h3>
+<label>Usuário do GitHub<input id="user" autocomplete="username" value="KvNerd"></label>
+<label>Senha de acesso do GitHub (token)<input id="token" type="password" autocomplete="current-password" placeholder="Cole seu token do GitHub"></label>
+<label class="choice"><input id="remember" type="checkbox"> Lembrar neste telefone</label>
+<button class="secondary" id="enter">Entrar no painel</button>
+<p class="small">O GitHub não aceita a senha normal da conta aqui. Crie uma <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">senha de acesso (token)</a> só para o repositório <strong>sabores-grazi-cardapio</strong>, com permissão <strong>Contents: Read and write</strong>. Ela fica só no seu aparelho.</p>
+<p id="loginStatus" class="status"></p>
+</section>
+
+<section id="editor" class="panel hidden">
+<h3>Foto do cardápio</h3>
+<label>Enviar ou tirar foto<input id="photo" type="file" accept="image/*" capture="environment"></label>
+<button class="add" id="readPhoto">Ler foto e preencher</button>
+<p id="ocrStatus" class="status"></p>
+<h3>Pratos e preços</h3><div id="dishes"></div>
+<button class="add" id="addDish">+ Adicionar prato</button>
+<label>Acompanhamentos (um por linha)<textarea id="sides" rows="6"></textarea></label>
+<button class="publish" id="publish">Publicar cardápio</button>
+<p id="publishStatus" class="status"></p>
+<p><a href="./">← Voltar ao cardápio dos clientes</a></p>
+</section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
+<script>
+const repo='sabores-grazi-cardapio'; let menu={dishes:[],sides:[]};
+const $=s=>document.querySelector(s);
+if(localStorage.graziUser) $('#user').value=localStorage.graziUser;
+if(localStorage.graziToken){$('#token').value=localStorage.graziToken;$('#remember').checked=true;}
+function headers(){return {Authorization:'Bearer '+$('#token').value.trim(),Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'}}
+async function api(path,opt={}){const r=await fetch('https://api.github.com'+path,{...opt,headers:{...headers(),...(opt.headers||{})}}); if(!r.ok) throw new Error((await r.text()).slice(0,220)); return r.json();}
+function render(){
+ const root=$('#dishes');root.innerHTML='';
+ menu.dishes.forEach((d,i)=>{
+  const row=document.createElement('div');row.className='row';
+  row.innerHTML=`<label>Prato<input value=""></label><label>Preço<input type="number" min="0" step="0.01"></label><button class="remove" aria-label="Remover">×</button>`;
+  const [name,price]=row.querySelectorAll('input');name.value=d.name||'';price.value=d.price||'';
+  name.oninput=()=>d.name=name.value;price.oninput=()=>d.price=Number(price.value||0);
+  row.querySelector('button').onclick=()=>{menu.dishes.splice(i,1);render();};root.append(row);
+ });
+ $('#sides').value=(menu.sides||[]).join('\n');
+}
+$('#enter').onclick=async()=>{
+ try{
+  $('#loginStatus').textContent='Entrando…';
+  const user=$('#user').value.trim();
+  await api('/user');
+  const file=await api(`/repos/${user}/${repo}/contents/menu.json`);
+  menu=JSON.parse(decodeURIComponent(escape(atob(file.content.replace(/\n/g,'')))));
+  if($('#remember').checked){localStorage.graziUser=user;localStorage.graziToken=$('#token').value.trim();}
+  else{localStorage.removeItem('graziToken');}
+  render();$('#login').classList.add('hidden');$('#editor').classList.remove('hidden');window.scrollTo(0,0);
+ }catch(e){$('#loginStatus').textContent='Não consegui entrar. Confira o usuário e a senha de acesso (token) com permissão Contents: Read and write.';}
+};
+$('#addDish').onclick=()=>{menu.dishes.push({name:'',price:0});render();};
+$('#readPhoto').onclick=async()=>{
+ const f=$('#photo').files[0];if(!f)return $('#ocrStatus').textContent='Escolha uma foto primeiro.';
+ $('#ocrStatus').textContent='Lendo a foto… pode demorar um pouco.';
+ try{
+  const {data}=await Tesseract.recognize(f,'por');
+  const lines=data.text.split('\n').map(s=>s.trim()).filter(Boolean);const found=[];
+  for(const line of lines){const m=line.match(/(.+?)\s*(?:R\$)?\s*(\d{1,3}(?:[.,]\d{2})?)\s*$/);if(m&&/[A-Za-zÀ-ÿ]{3}/.test(m[1]))found.push({name:m[1].replace(/[-–—:]+$/,'').trim(),price:Number(m[2].replace(',','.'))});}
+  if(found.length){menu.dishes=found;render();$('#ocrStatus').textContent=`Li ${found.length} pratos. Confira nomes e preços antes de publicar.`;}
+  else $('#ocrStatus').textContent='Não consegui identificar pratos e preços nessa foto. Tente uma foto mais nítida ou edite manualmente.';
+ }catch(e){$('#ocrStatus').textContent='A leitura da foto falhou. Você ainda pode editar manualmente.';}
+};
+$('#publish').onclick=async()=>{
+ try{
+  menu.dishes=menu.dishes.filter(d=>d.name.trim()&&Number(d.price)>0);
+  menu.sides=$('#sides').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  menu.updatedAt=new Date().toISOString().slice(0,10);
+  if(!menu.dishes.length)throw new Error('sem pratos');
+  $('#publishStatus').textContent='Publicando…';
+  const user=$('#user').value.trim();
+  const file=await api(`/repos/${user}/${repo}/contents/menu.json`);
+  const content=btoa(unescape(encodeURIComponent(JSON.stringify(menu,null,2))));
+  await api(`/repos/${user}/${repo}/contents/menu.json`,{method:'PUT',body:JSON.stringify({message:'Atualiza cardápio pelo painel da loja',content,sha:file.sha,branch:'main'})});
+  $('#publishStatus').textContent='Cardápio publicado! Em alguns minutos os clientes já veem a nova versão.';
+ }catch(e){$('#publishStatus').textContent='Não consegui publicar. Confira os pratos e a permissão da senha de acesso.';}
+};
+</script>
+</body></html>
