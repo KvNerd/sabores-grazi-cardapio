@@ -13,12 +13,12 @@
       "price": 30
     },
     {
-      "name": "Frango assado com bacon",
-      "price": 27
+      "name": "Peixe com camarão",
+      "price": 30
     },
     {
-      "name": "Estrogonofe de frango (com batata palha sabor parmesão)",
-      "price": 26
+      "name": "Fricassê de frango",
+      "price": 27
     },
     {
       "name": "Frango à parmegiana",
@@ -35,8 +35,8 @@
   ],
   "sides": [
     "Macarronese",
-    "Purê de batata",
-    "Salada verde"
+    "Salada verde",
+    "Purê de batata"
   ],
-  "updatedAt": "2026-12-29"
+  "updatedAt": "2026-12-30"
 }
