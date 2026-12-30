@@ -1,14 +1,6 @@
 {
   "dishes": [
     {
-      "name": "Bife de contrafilé à parmegiana",
-      "price": 35
-    },
-    {
-      "name": "Bife de contrafilé à milanesa",
-      "price": 32
-    },
-    {
       "name": "Bife de contrafilé",
       "price": 30
     },
@@ -19,14 +11,6 @@
     {
       "name": "Fricassê de frango",
       "price": 27
-    },
-    {
-      "name": "Frango à parmegiana",
-      "price": 25
-    },
-    {
-      "name": "Frango à milanesa",
-      "price": 23
     },
     {
       "name": "Frango grelhado",
