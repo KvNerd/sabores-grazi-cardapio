@@ -1,28 +1,8 @@
 {
-  "dishes": [
-    {
-      "name": "Bife de contrafilé à parmegiana",
-      "price": 35
-    },
-    {
-      "name": "Bife de contrafilé",
-      "price": 30
-    },
-    {
-      "name": "Filé de peixe",
-      "price": 30
-    },
-    {
-      "name": "Fricassê de frango",
-      "price": 27
-    },
-    {
-      "name": "Frango grelhado",
-      "price": 22
-    }
-  ],
-  "sides": [
-    "Macarronese"
-  ],
+  "dishes": [],
+  "sides": [],
+  "closed": true,
+  "closedTitle": "Estamos fechados",
+  "closedMessage": "Voltamos somente no dia 05/01/2027, terça-feira, das 12h às 16h.",
   "updatedAt": "2026-12-30"
 }

@@ -11,6 +11,16 @@ async function loadMenu(){
 
 function render(){
   const root = document.querySelector('#menu');
+  if(menu.closed){
+    document.querySelector('.topbar span').textContent = '● Fechado — voltamos somente no dia 05/01/2027';
+    document.querySelector('.hero h1').textContent = 'Voltamos dia 05/01/2027.';
+    document.querySelector('.hero .lead').textContent = menu.closedMessage || 'Estamos fechados.';
+    ['.hero-actions','.facts','.how','.checkout','.cartbar'].forEach(sel=>{const el=document.querySelector(sel); if(el) el.style.display='none';});
+    document.querySelector('.section-head h2').textContent = menu.closedTitle || 'Estamos fechados';
+    document.querySelector('.section-head p').textContent = 'Agradecemos a preferência e desejamos um feliz Ano Novo!';
+    root.innerHTML = `<article class="card" style="text-align:center;padding:2rem 1.25rem"><div class="dish-icon">🍽️</div><h3>${menu.closedTitle || 'Estamos fechados'}</h3><p class="desc" style="font-size:1.15rem">${menu.closedMessage || ''}</p></article>`;
+    return;
+  }
   root.innerHTML = '';
   menu.dishes.forEach((dish, index) => {
     const item = state.get(index) || {qty:0, sides:new Set()};
