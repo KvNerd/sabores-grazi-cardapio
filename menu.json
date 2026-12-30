@@ -1,6 +1,10 @@
 {
   "dishes": [
     {
+      "name": "Bife de contrafilé à parmegiana",
+      "price": 35
+    },
+    {
       "name": "Bife de contrafilé",
       "price": 30
     },
